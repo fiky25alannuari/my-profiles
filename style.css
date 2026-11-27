@@ -57,3 +57,23 @@
                 border-color: #cbd5e1 !important;
             }
         }
+
+
+/* Responsive refinements */
+.site-brand, .site-brand-copy { min-width: 0; }
+.site-brand-name, .site-brand-subtitle {
+    display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.profile-headline { overflow-wrap: anywhere; word-break: normal; }
+.nav-btn { white-space: normal; line-height: 1.35; }
+@media (max-width: 640px) {
+    .site-brand-name { font-size: 0.875rem; line-height: 1.15; }
+    .site-brand-subtitle { font-size: 0.625rem; line-height: 1.2; }
+    .profile-headline { font-size: 0.95rem !important; line-height: 1.55 !important; }
+    #tab-beranda .relative.grid { gap: 1.5rem; }
+    #tab-beranda h1 { overflow-wrap: anywhere; }
+    #tab-cv #cv-printable-sheet { padding: 1rem !important; border-radius: 1rem; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+    .profile-headline { font-size: 1.05rem; line-height: 1.55; }
+}
