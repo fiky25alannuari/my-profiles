@@ -67,12 +67,12 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 md:h-20">
                 <!-- Brand / Logo -->
-                <button onclick="switchTab('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <button onclick="switchTab('beranda')" class="site-brand flex items-center gap-3 text-left group focus:outline-none">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-600 text-white font-heading font-extrabold text-lg flex items-center justify-center shadow-md shadow-brand-600/20 group-hover:scale-105 transition-transform">
                         FA
                     </div>
-                    <div>
-                        <span class="font-heading font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block leading-none">
+                    <div class="site-brand-copy">
+                        <span class="site-brand-name font-heading font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block leading-none">
                             Fiky Alannuari
                         </span>
                         <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 tracking-wide">
@@ -175,7 +175,7 @@
                             <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
                                 Fiky Alannuari
                             </h1>
-                            <p class="text-base sm:text-lg lg:text-xl font-semibold text-brand-600 dark:text-brand-400 leading-snug">
+                            <p class="profile-headline text-base sm:text-lg lg:text-xl font-semibold text-brand-600 dark:text-brand-400 leading-snug">
                                 Assistant Operations Manager | Data Analyst | Excel & Spreadsheet Specialist | Service Quality Optimization | S1 Teknik Informatika
                             </p>
                         </div>
@@ -215,7 +215,7 @@
                             <div class="w-full h-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 relative">
                                 <img id="profile-photo-preview" 
                                      src="./profile.jpg"
-                                     onerror="if (!this.dataset.pngFallback) { this.dataset.pngFallback = '1'; this.src = './profile.png'; } else { this.onerror = null; this.src = 'https://placehold.co/500x500/1e293b/f8fafc?text=FA'; }
+                                     onerror="if (!this.dataset.pngFallback) { this.dataset.pngFallback = '1'; this.src = './profile.png'; } else { this.onerror = null; this.src = 'https://placehold.co/500x500/1e293b/f8fafc?text=FA'; }"
                                      alt="Foto Profil Fiky Alannuari" 
                                      class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105">
                                 
