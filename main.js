@@ -87,24 +87,6 @@
         }
 
         // =========================================================================
-        // 3. INTERACTIVE PHOTO UPLOAD / PREVIEW
-        // =========================================================================
-        const photoInput = document.getElementById('photo-upload-input');
-        const photoPreview = document.getElementById('profile-photo-preview');
-
-        photoInput.addEventListener('change', function(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                photoPreview.src = e.target.result;
-                showToast('Foto Berhasil Diperbarui', 'Pratinjau foto terbaru Anda kini tampil di profil.');
-            };
-            reader.readAsDataURL(file);
-        });
-
-        // =========================================================================
         // 4. EXPERIENCE CATEGORY FILTER
         // =========================================================================
         function filterExperience(category) {
@@ -235,13 +217,68 @@
             `).join('');
         }
 
-        function toggleNewArticleForm() {
-            const panel = document.getElementById('new-article-panel');
-            panel.classList.toggle('hidden');
+        // Client-side author gate: a deterrent only, not server-side authentication.
+        let articleEditorAuthorized = false;
+        const articlePasswordHash = 'a6240c645b3657739133e831dbeeeb0c75858a5064771c0677752185ea2411dc';
+
+        function openArticleAccessModal() {
+            const modal = document.getElementById('article-access-modal');
+            document.getElementById('article-access-error').classList.add('hidden');
+            document.getElementById('article-access-password').value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('article-access-password').focus(), 50);
         }
+
+        function closeArticleAccessModal() {
+            const modal = document.getElementById('article-access-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function verifyArticleAccess(password) {
+            if (!window.crypto || !window.crypto.subtle) return false;
+            const bytes = new TextEncoder().encode(password);
+            const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+            const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+            return hash === articlePasswordHash;
+        }
+
+        function toggleNewArticleForm() {
+            if (!articleEditorAuthorized) {
+                openArticleAccessModal();
+                return;
+            }
+            document.getElementById('new-article-panel').classList.toggle('hidden');
+        }
+
+        document.getElementById('article-access-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const password = document.getElementById('article-access-password').value;
+            const submitButton = this.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            try {
+                if (await verifyArticleAccess(password)) {
+                    articleEditorAuthorized = true;
+                    closeArticleAccessModal();
+                    document.getElementById('new-article-panel').classList.remove('hidden');
+                    showToast('Akses Diberikan', 'Formulir artikel berhasil dibuka.');
+                } else {
+                    document.getElementById('article-access-error').classList.remove('hidden');
+                }
+            } catch (error) {
+                document.getElementById('article-access-error').classList.remove('hidden');
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
 
         document.getElementById('add-article-form').addEventListener('submit', function(e) {
             e.preventDefault();
+            if (!articleEditorAuthorized) {
+                showToast('Akses Diperlukan', 'Verifikasi password sebelum menambahkan artikel.');
+                return;
+            }
             const title = document.getElementById('art-title').value.trim();
             const category = document.getElementById('art-category').value;
             const excerpt = document.getElementById('art-excerpt').value.trim();
