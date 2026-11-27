@@ -1,228 +1,364 @@
-// Theme Management
-(function initTheme() {
-  const saved = localStorage.getItem('fa-theme');
-  if (saved) document.documentElement.setAttribute('data-theme', saved);
-})();
+// =========================================================================
+        // 1. THEME MANAGEMENT (LIGHT / DARK MODE)
+        // =========================================================================
+        const htmlEl = document.documentElement;
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Theme toggle button
-  const themeBtn = document.getElementById('themeToggle');
-  if (themeBtn) {
-    const updateIcon = () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      themeBtn.textContent = isDark ? '☀️' : '🌙';
-      themeBtn.title = isDark ? 'Beralih ke Mode Terang' : 'Beralih ke Mode Gelap';
-    };
-    updateIcon();
-    themeBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('fa-theme', next);
-      updateIcon();
-    });
-  }
-
-  // Mobile nav toggle
-  const mobileBtn = document.getElementById('mobileToggle');
-  const navLinks = document.getElementById('navLinks');
-  if (mobileBtn && navLinks) {
-    mobileBtn.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
-    });
-  }
-
-  // Profile photo fallback & local photo preview helper (zero inline JS)
-  const photoInput = document.getElementById('localPhotoInput');
-  const profileImg = document.getElementById('profilePhotoImg');
-  const photoFallback = document.getElementById('photoFallback');
-  if (profileImg) {
-    const showFallback = () => {
-      profileImg.classList.add('is-hidden');
-      if (photoFallback) photoFallback.classList.remove('is-hidden');
-    };
-    profileImg.addEventListener('error', showFallback);
-    if (profileImg.complete && profileImg.naturalWidth === 0) {
-      showFallback();
-    }
-  }
-  if (photoInput && profileImg) {
-    photoInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        profileImg.src = ev.target.result;
-        profileImg.classList.remove('is-hidden');
-        if (photoFallback) photoFallback.classList.add('is-hidden');
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // Experience page category filter
-  const expFilters = document.querySelectorAll('[data-exp-filter]');
-  const expItems = document.querySelectorAll('[data-exp-cat]');
-  if (expFilters.length && expItems.length) {
-    expFilters.forEach(btn => {
-      btn.addEventListener('click', () => {
-        expFilters.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const cat = btn.getAttribute('data-exp-filter');
-        expItems.forEach(item => {
-          const cats = item.getAttribute('data-exp-cat') || '';
-          item.style.display = (cat === 'all' || cats.includes(cat)) ? 'block' : 'none';
-        });
-      });
-    });
-  }
-
-  // Blog loader (reads data/posts.json with built-in fallback)
-  const blogGrid = document.getElementById('blogGrid');
-  const homeBlogGrid = document.getElementById('homeBlogGrid');
-  if (blogGrid || homeBlogGrid) {
-    const fallbackPosts = [
-      {
-        id: "menurunkan-klaim-logistik-20-persen",
-        title: "Menurunkan Tingkat Klaim Logistik Hingga 20% Melalui Analisis Pola Perputaran Paket",
-        date: "15 November 2026",
-        category: "Data Analytics & Logistics",
-        readTime: "4 menit baca",
-        excerpt: "Bagaimana pendekatan berbasis data menggunakan Excel & Spreadsheet membantu mendeteksi bottleneck operasional saat Peak Season dan menekan klaim kerusakan barang secara signifikan.",
-        content: [
-          "Periode puncak pengiriman (Peak Season) di industri logistik sering kali diikuti oleh lonjakan risiko keterlambatan, kerusakan, maupun kehilangan paket.",
-          "Selama bertugas sebagai Service Quality Specialist / Data Analyst di J&T Express Tangerang, saya menarik data mentah perputaran paket harian, melakukan pembersihan data, dan memetakannya berdasarkan titik transit serta kecepatan armada.",
-          "Hasilnya, tingkat klaim kerusakan dan kehilangan barang berhasil turun sebesar 15% hingga 20% selama Peak Season."
-        ]
-      },
-      {
-        id: "sistem-pelaporan-operasional-zero-error",
-        title: "Membangun Sistem Pelaporan Operasional Zero-Error dengan Advanced Excel & Spreadsheet",
-        date: "28 Oktober 2026",
-        category: "Excel & Spreadsheet",
-        readTime: "5 menit baca",
-        excerpt: "Praktik terbaik menyusun struktur database operasional, validasi otomatis, dan rekonsiliasi stok agar laporan harian bebas dari human error.",
-        content: [
-          "Akurasi data adalah fondasi utama dalam pengambilan keputusan manajerial.",
-          "Saya menerapkan tiga lapisan kontrol pada template spreadsheet: Data Validation, formula rekonsiliasi otomatis (SUMIFS, INDEX-MATCH/XLOOKUP), serta pemisahan raw data dan dashboard ringkasan.",
-          "Pendekatan ini menjaga error rate tetap mendekati 0%."
-        ]
-      },
-      {
-        id: "menyelaraskan-sop-dan-service-quality",
-        title: "Menyelaraskan SOP Lapangan dan Service Quality untuk Menjaga Retensi Mitra & Pelanggan",
-        date: "10 Oktober 2026",
-        category: "Operations & Leadership",
-        readTime: "4 menit baca",
-        excerpt: "Pelajaran dari memimpin tim customer service hingga mengelola operasional lapangan: mengapa komunikasi empatik dan SOP yang jelas harus berjalan beriringan.",
-        content: [
-          "Banyak organisasi memiliki dokumen SOP yang lengkap, namun tetap menghadapi friksi di lapangan.",
-          "Dengan membangun jalur eskalasi yang jelas, evaluasi berkala berbasis metrik SLA, serta pendampingan langsung kepada staf, tim mampu menyelesaikan masalah di lapangan lebih cepat."
-        ]
-      }
-    ];
-
-    const renderPosts = (posts) => {
-      if (homeBlogGrid) {
-        homeBlogGrid.innerHTML = posts.slice(0, 2).map(p => `
-          <article class="card">
-            <span class="tag tag-primary">${p.category}</span>
-            <h3 style="margin-top:12px;">${p.title}</h3>
-            <p style="font-size:0.82rem; margin-bottom:8px;">${p.date} • ${p.readTime}</p>
-            <p>${p.excerpt}</p>
-            <div style="margin-top:16px;">
-              <a href="blog.html#${p.id}" class="btn btn-outline btn-sm">Baca Selengkapnya →</a>
-            </div>
-          </article>
-        `).join('');
-      }
-      if (blogGrid) {
-        const searchInput = document.getElementById('blogSearch');
-        const catBtns = document.querySelectorAll('[data-blog-cat]');
-        let currentCat = 'all';
-
-        const draw = () => {
-          const q = (searchInput ? searchInput.value : '').toLowerCase();
-          const filtered = posts.filter(p => {
-            const matchCat = currentCat === 'all' || p.category === currentCat;
-            const matchQ = p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q);
-            return matchCat && matchQ;
-          });
-          if (!filtered.length) {
-            blogGrid.innerHTML = '<div class="card"><p>Belum ada artikel yang cocok dengan pencarian Anda.</p></div>';
-            return;
-          }
-          blogGrid.innerHTML = filtered.map(p => `
-            <article class="card" id="${p.id}">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="tag tag-primary">${p.category}</span>
-                <span style="font-size:0.8rem; color:var(--text-muted);">${p.date} • ${p.readTime}</span>
-              </div>
-              <h3 style="margin-top:12px;">${p.title}</h3>
-              <p>${p.excerpt}</p>
-              <div style="margin-top:16px;">
-                <button class="btn btn-primary btn-sm" onclick="openPostModal('${p.id}')">Baca Artikel Lengkap</button>
-              </div>
-            </article>
-          `).join('');
-        };
-
-        window.__allPosts = posts;
-        draw();
-
-        if (searchInput) searchInput.addEventListener('input', draw);
-        catBtns.forEach(btn => {
-          btn.addEventListener('click', () => {
-            catBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentCat = btn.getAttribute('data-blog-cat');
-            draw();
-          });
-        });
-
-        if (window.location.hash) {
-          const targetId = window.location.hash.replace('#', '');
-          setTimeout(() => openPostModal(targetId), 200);
+        function applyTheme(theme) {
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                htmlEl.classList.remove('dark');
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
         }
-      }
-    };
 
-    fetch('data/posts.json')
-      .then(r => r.ok ? r.json() : fallbackPosts)
-      .then(data => renderPosts(data))
-      .catch(() => renderPosts(fallbackPosts));
-  }
-});
+        // Initialize theme from localStorage or system preference
+        const savedTheme = localStorage.getItem('fiky_portfolio_theme');
+        if (savedTheme) {
+            applyTheme(savedTheme);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            applyTheme('dark');
+        }
 
-function openPostModal(postId) {
-  const posts = window.__allPosts || [];
-  const post = posts.find(p => p.id === postId);
-  const modal = document.getElementById('postModal');
-  if (!post || !modal) return;
-  document.getElementById('modalCategory').textContent = post.category;
-  document.getElementById('modalTitle').textContent = post.title;
-  document.getElementById('modalMeta').textContent = `${post.date} • ${post.readTime}`;
-  document.getElementById('modalBody').innerHTML = post.content.map(par => `<p style="margin-bottom:14px;">${par}</p>`).join('');
-  modal.classList.add('open');
-}
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = htmlEl.classList.contains('dark');
+            const nextTheme = isDark ? 'light' : 'dark';
+            applyTheme(nextTheme);
+            localStorage.setItem('fiky_portfolio_theme', nextTheme);
+        });
 
-function closeModal(modalId) {
-  const el = document.getElementById(modalId);
-  if (el) el.classList.remove('open');
-}
+        // =========================================================================
+        // 2. SPA NAVIGATION (SMOOTH MULTI-PAGE TABS)
+        // =========================================================================
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuIcon = document.getElementById('mobile-menu-icon');
 
-function sendContactMessage(channel) {
-  const name = (document.getElementById('senderName')?.value || '').trim();
-  const topic = (document.getElementById('senderTopic')?.value || 'Kolaborasi / Peluang Karier').trim();
-  const message = (document.getElementById('senderMessage')?.value || '').trim();
-  if (!name || !message) {
-    alert('Mohon isi nama dan pesan Anda terlebih dahulu.');
-    return;
-  }
-  const fullText = `Halo Fiky Alannuari,\n\nNama: ${name}\nTopik: ${topic}\n\nPesan:\n${message}`;
-  if (channel === 'whatsapp') {
-    window.open(`https://wa.me/6281387926814?text=${encodeURIComponent(fullText)}`, '_blank');
-  } else {
-    window.location.href = `mailto:fiky25alannuari@gmail.com?subject=${encodeURIComponent('[Website Portfolio] ' + topic + ' - ' + name)}&body=${encodeURIComponent(fullText)}`;
-  }
-}
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const isOpen = !mobileMenu.classList.contains('hidden');
+            mobileMenuIcon.className = isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+        });
+
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(sec => {
+                sec.classList.remove('active');
+            });
+
+            // Show target tab
+            const target = document.getElementById('tab-' + tabId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            // Update active state on navigation buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === tabId) {
+                    btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-brand-600', 'dark:text-brand-400', 'shadow-sm', 'font-semibold');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-brand-600', 'dark:text-brand-400', 'shadow-sm', 'font-semibold');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+            });
+
+            // Close mobile menu if open
+            if (!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                mobileMenuIcon.className = 'fa-solid fa-bars';
+            }
+
+            // Scroll smoothly to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Trigger CV Tab + Browser Print
+        function triggerPrintCV() {
+            switchTab('cv');
+            setTimeout(() => {
+                window.print();
+            }, 350);
+        }
+
+        // =========================================================================
+        // 3. INTERACTIVE PHOTO UPLOAD / PREVIEW
+        // =========================================================================
+        const photoInput = document.getElementById('photo-upload-input');
+        const photoPreview = document.getElementById('profile-photo-preview');
+
+        photoInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                photoPreview.src = e.target.result;
+                showToast('Foto Berhasil Diperbarui', 'Pratinjau foto terbaru Anda kini tampil di profil.');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // =========================================================================
+        // 4. EXPERIENCE CATEGORY FILTER
+        // =========================================================================
+        function filterExperience(category) {
+            // Update filter button UI
+            document.querySelectorAll('.exp-filter-btn').forEach(btn => {
+                if (btn.dataset.expFilter === category) {
+                    btn.className = 'exp-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-600 text-white shadow-sm';
+                } else {
+                    btn.className = 'exp-filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-brand-400';
+                }
+            });
+
+            // Show/hide cards
+            document.querySelectorAll('.exp-card').forEach(card => {
+                const cardCats = card.dataset.category || '';
+                if (category === 'all' || cardCats.includes(category)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. BLOG & INSIGHTS (DATA, FILTER, ADD ARTICLE, MODAL)
+        // =========================================================================
+        let activeBlogCategory = 'Semua';
+
+        const initialArticles = [
+            {
+                id: 1,
+                title: 'Strategi Analisis Data Logistik untuk Menekan Klaim Kerusakan hingga 20% saat Peak Season',
+                category: 'Operasional & Logistik',
+                date: '14 November 2026',
+                readTime: '4 Menit Baca',
+                excerpt: 'Bagaimana pembersihan data perputaran paket dan pemetaan bottleneck armada mampu menekan biaya klaim secara signifikan.',
+                content: `Periode puncak (Peak Season) dalam industri logistik selalu membawa tantangan ganda: lonjakan volume paket hingga berkali-kali lipat dan tekanan menjaga SLA pengiriman tetap tepat waktu.\n\nBerdasarkan pengalaman mengelola data operasional di lapangan, kunci utama menekan angka klaim kerusakan dan kehilangan bukan hanya menambah tenaga kerja, melainkan membaca pola perputaran data secara presisi:\n\n1. Pembersihan & Segmentasi Data Harian: Tarik log pergerakan paket dari titik sortir hingga kurir pengantar, lalu kelompokkan berdasarkan rute dengan rasio keterlambatan tertinggi.\n2. Deteksi Dini Titik Bottleneck: Dengan tabel pivot dan indikator peringatan dini di Excel/Spreadsheet, tim operasional dapat segera mengalihkan beban sortir sebelum terjadi penumpukan fisik di gudang.\n3. Audit Kepatuhan SOP QC: Pastikan setiap paket berisiko tinggi (fragile/bernilai tinggi) melewati verifikasi pemindaian ganda.\n\nHasilnya, efisiensi alur penanganan di gudang meningkat dan rasio klaim kerusakan maupun kehilangan berhasil ditekan sebesar 15% hingga 20%.`
+            },
+            {
+                id: 2,
+                title: 'Membangun Sistem Pelaporan & Rekonsiliasi Stok Zero-Error di Spreadsheet',
+                category: 'Data & Spreadsheet',
+                date: '28 Oktober 2026',
+                readTime: '5 Menit Baca',
+                excerpt: 'Penerapan validasi silang otomatis, Data Validation, dan struktur audit untuk menjaga error rate mendekati 0%.',
+                content: `Kesalahan input data sekecil apa pun dalam manajemen stok retail maupun laporan operasional dapat berdampak berantai pada keputusan bisnis. Untuk mencapai standar akurasi dengan error rate mendekati 0%, struktur spreadsheet harus dirancang sebagai sistem kontrol, bukan sekadar tabel pencatatan biasa.\n\nBeberapa prinsip utama yang selalu saya terapkan:\n\n1. Pemisahan Sheet Input, Master Data, dan Laporan: Jangan pernah mencampur data mentah transaksi dengan tabel rekapitulasi akhir.\n2. Penerapan Data Validation Ketat: Batasi input kode barang, kategori, dan status menggunakan dropdown dinamis untuk menghilangkan kesalahan ketik (typo).\n3. Formula Rekonsiliasi Silang (Cross-Check): Gunakan kombinasi INDEX-MATCH / XLOOKUP serta pengecekan selisih otomatis (Stok Awal + Masuk - Keluar = Stok Akhir) yang langsung memberi warna peringatan merah jika terdapat selisih 1 unit sekalipun.\n\nDengan disiplin alur kerja ini, proses audit harian menjadi jauh lebih cepat, transparan, dan dapat dipertanggungjawabkan.`
+            },
+            {
+                id: 3,
+                title: 'Menjembatani Service Quality Lapangan dengan Kepuasan Mitra & Pelanggan',
+                category: 'Service Quality',
+                date: '05 Oktober 2026',
+                readTime: '3 Menit Baca',
+                excerpt: 'Mengubah data keluhan pelanggan menjadi perbaikan SOP preventif yang meningkatkan retensi mitra.',
+                content: `Banyak organisasi memandang divisi Customer Service dan penanganan keluhan hanya sebagai unit reaktif di hilir. Padahal, setiap keluhan yang masuk adalah data diagnostik paling jujur mengenai celah operasional di hulu.\n\nDalam memimpin tim Customer Service maupun mengawasi aktivasi kampanye mitra di lapangan, pendekatan Service Quality yang efektif meliputi:\n\n• Kategorisasi Akar Masalah (Root Cause): Kelompokkan setiap tiket keluhan berdasarkan penyebab teknis, miskomunikasi jadwal, atau ketidaksesuaian SOP.\n• Umpan Balik Cepat ke Tim Lapangan: Sampaikan temuan tren keluhan mingguan kepada koordinator lapangan agar perbaikan dilakukan sebelum masalah meluas.\n• Coaching Berbasis Empati & Solusi: Latih staf garis depan untuk tidak sekadar menjawab sesuai skrip, tetapi memahami urgensi mitra dan mengawal penyelesaian hingga tuntas (end-to-end resolution).`
+            }
+        ];
+
+        // Load saved custom articles from localStorage if available
+        let blogArticles = [...initialArticles];
+        try {
+            const savedCustom = JSON.parse(localStorage.getItem('fiky_custom_articles') || '[]');
+            if (Array.isArray(savedCustom) && savedCustom.length > 0) {
+                blogArticles = [...savedCustom, ...initialArticles];
+            }
+        } catch (e) {
+            console.warn('Gagal memuat artikel tersimpan:', e);
+        }
+
+        function setBlogCategory(cat) {
+            activeBlogCategory = cat;
+            document.querySelectorAll('.blog-cat-btn').forEach(btn => {
+                if (btn.dataset.blogCat === cat) {
+                    btn.className = 'blog-cat-btn px-3 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white';
+                } else {
+                    btn.className = 'blog-cat-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+                }
+            });
+            renderBlogPosts();
+        }
+
+        function renderBlogPosts() {
+            const grid = document.getElementById('blog-grid');
+            const query = (document.getElementById('blog-search-input').value || '').toLowerCase().trim();
+
+            const filtered = blogArticles.filter(art => {
+                const matchCat = activeBlogCategory === 'Semua' || art.category === activeBlogCategory;
+                const matchQuery = !query || 
+                    art.title.toLowerCase().includes(query) || 
+                    art.excerpt.toLowerCase().includes(query) ||
+                    art.category.toLowerCase().includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="md:col-span-3 text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+                        <i class="fa-regular fa-folder-open text-3xl text-slate-400 mb-3"></i>
+                        <p class="font-semibold text-slate-700 dark:text-slate-300">Tidak ada artikel yang cocok dengan pencarian Anda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(art => `
+                <article class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400">
+                                ${escapeHTML(art.category)}
+                            </span>
+                            <span class="text-[11px] text-slate-400">${escapeHTML(art.readTime)}</span>
+                        </div>
+                        <h3 class="font-heading text-lg font-bold text-slate-900 dark:text-white leading-snug mb-2.5">
+                            ${escapeHTML(art.title)}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                            ${escapeHTML(art.excerpt)}
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${escapeHTML(art.date)}</span>
+                        <button onclick="openArticleModal(${art.id})" class="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline inline-flex items-center gap-1">
+                            Baca Selengkapnya <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function toggleNewArticleForm() {
+            const panel = document.getElementById('new-article-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        document.getElementById('add-article-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('art-title').value.trim();
+            const category = document.getElementById('art-category').value;
+            const excerpt = document.getElementById('art-excerpt').value.trim();
+            const content = document.getElementById('art-content').value.trim();
+
+            if (!title || !excerpt || !content) return;
+
+            const newPost = {
+                id: Date.now(),
+                title,
+                category,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+                readTime: Math.max(2, Math.ceil(content.split(' ').length / 150)) + ' Menit Baca',
+                excerpt,
+                content
+            };
+
+            blogArticles.unshift(newPost);
+
+            // Persist custom articles
+            try {
+                const existingCustom = JSON.parse(localStorage.getItem('fiky_custom_articles') || '[]');
+                existingCustom.unshift(newPost);
+                localStorage.setItem('fiky_custom_articles', JSON.stringify(existingCustom));
+            } catch (err) {
+                console.warn('Storage error:', err);
+            }
+
+            this.reset();
+            toggleNewArticleForm();
+            setBlogCategory('Semua');
+            showToast('Artikel Dipublikasikan', 'Insight baru Anda berhasil ditambahkan ke halaman Blog.');
+        });
+
+        function openArticleModal(id) {
+            const article = blogArticles.find(a => a.id === id);
+            if (!article) return;
+
+            document.getElementById('modal-art-category').textContent = article.category;
+            document.getElementById('modal-art-title').textContent = article.title;
+            document.getElementById('modal-art-meta').textContent = `Ditulis oleh Fiky Alannuari · ${article.date} · ${article.readTime}`;
+            document.getElementById('modal-art-body').textContent = article.content;
+
+            const modal = document.getElementById('article-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeArticleModal() {
+            const modal = document.getElementById('article-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 6. CONTACT & CLIPBOARD ACTIONS
+        // =========================================================================
+        function copyEmailAddress() {
+            const email = 'fiky25alannuari@gmail.com';
+            const tempInput = document.createElement('input');
+            tempInput.value = email;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast('Email Disalin', 'fiky25alannuari@gmail.com berhasil disalin ke clipboard.');
+        }
+
+        function sendContactVia(channel) {
+            const name = document.getElementById('contact-name').value.trim();
+            const subject = document.getElementById('contact-subject').value;
+            const message = document.getElementById('contact-message').value.trim();
+
+            if (!name || !message) {
+                showToast('Lengkapi Form', 'Mohon isi nama dan pesan Anda terlebih dahulu.');
+                return;
+            }
+
+            const formattedText = `Halo Fiky Alannuari,\n\nPerkenalkan saya ${name}.\nTopik: ${subject}\n\nPesan:\n${message}`;
+
+            if (channel === 'whatsapp') {
+                const waUrl = `https://wa.me/6281387926814?text=${encodeURIComponent(formattedText)}`;
+                window.open(waUrl, '_blank', 'noopener,noreferrer');
+            } else {
+                const mailUrl = `mailto:fiky25alannuari@gmail.com?subject=${encodeURIComponent('[Portofolio] ' + subject + ' - ' + name)}&body=${encodeURIComponent(formattedText)}`;
+                window.location.href = mailUrl;
+            }
+        }
+
+        // =========================================================================
+        // 7. UTILITIES (TOAST & XSS ESCAPE)
+        // =========================================================================
+        let toastTimeout;
+        function showToast(title, message) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Initialize default active tab & render initial blog posts
+        window.addEventListener('DOMContentLoaded', () => {
+            switchTab('beranda');
+            renderBlogPosts();
+        });
